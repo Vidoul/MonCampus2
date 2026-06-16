@@ -1,0 +1,114 @@
+@model Course
+@{
+    ViewData["Title"] = Model.Title;
+    var isEnrolled = (bool)(ViewBag.IsEnrolled ?? false);
+    var isAuthor = (bool)(ViewBag.IsAuthor ?? false);
+    var lessonCount = Model.Sections.SelectMany(s => s.Lessons).Count();
+    var quizCount = Model.Sections.SelectMany(s => s.Lessons).Count(l => l.Type == LessonType.Quiz);
+}
+
+<nav class="mb-4 text-sm text-slate-500">
+    <a asp-action="Index" class="hover:text-slate-700">Catalogue</a>
+    <span class="mx-1">/</span>
+    <span class="text-slate-700">@Model.Title</span>
+</nav>
+
+<div class="grid gap-8 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div class="flex h-44 items-center justify-center bg-gradient-to-br from-brand-600 to-brand-800 text-white"
+                 style="@(string.IsNullOrEmpty(Model.CoverImageUrl) ? "" : $"background-image:url('{Model.CoverImageUrl}');background-size:cover;background-position:center;")">
+                @if (string.IsNullOrEmpty(Model.CoverImageUrl))
+                {
+                    @Icons.Get(Model.Category.IconName(), "w-14 h-14 opacity-90")
+                }
+            </div>
+            <div class="p-6 sm:p-8">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">@Model.Category.Label()</span>
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset @Model.Level.BadgeClass()">@Model.Level.Label()</span>
+                    @if (!Model.IsPublished)
+                    {
+                        <span class="inline-flex items-center rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-white">Brouillon</span>
+                    }
+                </div>
+                <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900">@Model.Title</h1>
+                <p class="mt-3 text-slate-600">@Model.Description</p>
+                <div class="mt-4 flex items-center gap-2 text-sm text-slate-500">
+                    @Icons.Get("user", "w-4 h-4") Par @Model.Author?.DisplayName
+                </div>
+            </div>
+        </div>
+
+        <h2 class="mt-8 text-lg font-semibold text-slate-900">Programme du cours</h2>
+        @if (!Model.Sections.Any())
+        {
+            <p class="mt-3 text-sm text-slate-500">Le contenu de ce cours est en préparation.</p>
+        }
+        <div class="mt-4 space-y-4">
+            @foreach (var sec in Model.Sections.OrderBy(s => s.Order))
+            {
+                <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                    <div class="border-b border-slate-100 bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-800">@sec.Title</div>
+                    <ul class="divide-y divide-slate-100">
+                        @foreach (var lesson in sec.Lessons.OrderBy(l => l.Order))
+                        {
+                            <li class="flex items-center justify-between px-5 py-3 text-sm">
+                                <span class="inline-flex items-center gap-2 text-slate-700">
+                                    <span class="text-slate-400">@Icons.Get(lesson.Type.IconName(), "w-4 h-4")</span> @lesson.Title
+                                </span>
+                                <span class="text-xs text-slate-400">@lesson.Type.Label()</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Carte d'action -->
+    <div class="lg:col-span-1">
+        <div class="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6">
+            @if (isAuthor)
+            {
+                <p class="text-sm font-medium text-slate-500">Vous êtes l'auteur de ce cours.</p>
+                <div class="mt-4 space-y-2">
+                    <a asp-action="Manage" asp-route-id="@Model.Id" class="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">@Icons.Get("pencil", "w-5 h-5") Gérer le contenu</a>
+                    <a asp-action="Students" asp-route-id="@Model.Id" class="flex w-full items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">@Icons.Get("users", "w-5 h-5") Suivi des élèves</a>
+                    <a asp-action="Leaderboard" asp-route-id="@Model.Id" class="flex w-full items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">@Icons.Get("trophy", "w-5 h-5") Classement</a>
+                </div>
+            }
+            else if (isEnrolled)
+            {
+                <p class="text-sm font-medium text-emerald-600">@Icons.Get("check-circle", "w-5 h-5 inline") Vous êtes inscrit.</p>
+                <div class="mt-4 space-y-2">
+                    <a asp-controller="Learn" asp-action="Course" asp-route-id="@Model.Id" class="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700">@Icons.Get("play", "w-5 h-5") Continuer le cours</a>
+                    <a asp-action="Leaderboard" asp-route-id="@Model.Id" class="flex w-full items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">@Icons.Get("trophy", "w-5 h-5") Classement</a>
+                    <form asp-controller="Learn" asp-action="Unenroll" method="post" onsubmit="return confirm('Se désinscrire de ce cours ?');">
+                        <input type="hidden" name="courseId" value="@Model.Id" />
+                        <button class="w-full rounded-md px-4 py-2 text-sm font-medium text-slate-400 hover:text-rose-600">Se désinscrire</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-slate-900">Gratuit</div>
+                    <p class="text-sm text-slate-500">Accès complet à vie</p>
+                </div>
+                <form asp-controller="Learn" asp-action="Enroll" method="post" class="mt-4">
+                    <input type="hidden" name="courseId" value="@Model.Id" />
+                    <button class="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700">@Icons.Get("check", "w-5 h-5") S'inscrire au cours</button>
+                </form>
+            }
+
+            <dl class="mt-6 space-y-3 border-t border-slate-100 pt-5 text-sm">
+                <div class="flex items-center justify-between"><dt class="text-slate-500">Sections</dt><dd class="font-medium text-slate-900">@Model.Sections.Count</dd></div>
+                <div class="flex items-center justify-between"><dt class="text-slate-500">Leçons</dt><dd class="font-medium text-slate-900">@lessonCount</dd></div>
+                <div class="flex items-center justify-between"><dt class="text-slate-500">QCM</dt><dd class="font-medium text-slate-900">@quizCount</dd></div>
+                <div class="flex items-center justify-between"><dt class="text-slate-500">Inscrits</dt><dd class="font-medium text-slate-900">@Model.Enrollments.Count</dd></div>
+                <div class="flex items-center justify-between"><dt class="text-slate-500">Créé le</dt><dd class="font-medium text-slate-900">@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</dd></div>
+            </dl>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+@model CourseStudentsVm
+@{
+    ViewData["Title"] = "Suivi des élèves — " + Model.Course.Title;
+}
+
+<div class="flex items-center justify-between">
+    <div>
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">@Icons.Get("users", "w-6 h-6 text-brand-600") Suivi des élèves</h1>
+        <p class="mt-1 text-sm text-slate-500">@Model.Course.Title · @Model.Students.Count inscrit(s) · @Model.QuizCount QCM</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <a asp-action="Leaderboard" asp-route-id="@Model.Course.Id" class="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">@Icons.Get("trophy", "w-4 h-4") Classement</a>
+        <a asp-action="Manage" asp-route-id="@Model.Course.Id" class="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">@Icons.Get("pencil", "w-4 h-4") Contenu</a>
+    </div>
+</div>
+
+@if (!Model.Students.Any())
+{
+    <div class="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500">Aucun élève inscrit pour le moment.</div>
+}
+else
+{
+    <div class="mt-6 space-y-4">
+        @foreach (var s in Model.Students)
+        {
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div class="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">@s.DisplayName.Substring(0,1).ToUpper()</span>
+                        <div>
+                            <p class="font-semibold text-slate-900">@s.DisplayName</p>
+                            <p class="text-xs text-slate-500">@s.Email · inscrit le @s.EnrolledAt.ToLocalTime().ToString("dd/MM/yyyy")</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="min-w-[160px]">
+                            <div class="flex items-center justify-between text-xs text-slate-500"><span>Progression</span><span class="font-medium">@s.ProgressPercent %</span></div>
+                            <div class="mt-1 h-2 rounded-full bg-slate-100">
+                                <div class="h-2 rounded-full bg-emerald-500" style="width:@s.ProgressPercent%"></div>
+                            </div>
+                            <p class="mt-1 text-xs text-slate-400">@s.CompletedLessons / @Model.TotalLessons leçons</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs text-slate-500">Meilleur QCM</div>
+                            <div class="text-lg font-bold @(s.BestScore == null ? "text-slate-300" : "text-slate-900")">@(s.BestScore == null ? "—" : s.BestScore + " %")</div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (s.Attempts.Any())
+                {
+                    <div class="bg-slate-50/60 px-5 py-3">
+                        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Tentatives de QCM</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach (var at in s.Attempts)
+                            {
+                                <a asp-controller="Quizzes" asp-action="Result" asp-route-attemptId="@at.Id"
+                                   class="group inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm hover:border-brand-300 hover:bg-brand-50">
+                                    <span class="text-slate-700">@at.Quiz?.Title</span>
+                                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold @(at.Passed ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")">@at.ScorePercent %</span>
+                                    <span class="text-slate-300 group-hover:text-brand-500">@Icons.Get("chevron-right", "w-4 h-4")</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="px-5 py-3 text-xs text-slate-400">Aucune tentative de QCM pour l'instant.</div>
+                }
+            </div>
+        }
+    </div>
+}

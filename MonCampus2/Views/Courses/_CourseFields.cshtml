@@ -1,0 +1,41 @@
+@model Course
+@{
+    var inputCls = "mt-1.5 w-full rounded-md border-0 px-3 py-2.5 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600";
+    var labelCls = "block text-sm font-medium text-slate-700";
+}
+
+<div>
+    <label asp-for="Title" class="@labelCls"></label>
+    <input asp-for="Title" class="@inputCls" placeholder="Ex : Les bases de Python" />
+    <span asp-validation-for="Title" class="field-validation-error"></span>
+</div>
+<div class="mt-5">
+    <label asp-for="Description" class="@labelCls"></label>
+    <textarea asp-for="Description" rows="4" class="@inputCls" placeholder="À qui s'adresse ce cours et qu'apprend-on ?"></textarea>
+    <span asp-validation-for="Description" class="field-validation-error"></span>
+</div>
+<div class="mt-5 grid gap-5 sm:grid-cols-2">
+    <div>
+        <label asp-for="Category" class="@labelCls"></label>
+        <select asp-for="Category" class="@inputCls">
+            @foreach (CourseCategory cat in Enum.GetValues<CourseCategory>())
+            {
+                <option value="@cat">@cat.Label()</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label asp-for="Level" class="@labelCls"></label>
+        <select asp-for="Level" class="@inputCls">
+            @foreach (CourseLevel lvl in Enum.GetValues<CourseLevel>())
+            {
+                <option value="@lvl">@lvl.Label()</option>
+            }
+        </select>
+    </div>
+</div>
+<div class="mt-5">
+    <label asp-for="CoverImageUrl" class="@labelCls"></label>
+    <input asp-for="CoverImageUrl" class="@inputCls" placeholder="https://… (facultatif)" />
+    <span asp-validation-for="CoverImageUrl" class="field-validation-error"></span>
+</div>

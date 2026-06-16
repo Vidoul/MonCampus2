@@ -1,0 +1,60 @@
+@model Quiz
+@{
+    ViewData["Title"] = "QCM : " + Model.Title;
+    var lessonId = (int)ViewBag.LessonId;
+    var totalPoints = Model.Questions.Sum(q => q.Points);
+}
+
+<div class="mx-auto max-w-3xl">
+    <div class="flex items-center justify-between">
+        <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">@Icons.Get("clipboard-check", "w-6 h-6 text-brand-600") @Model.Title</h1>
+        @if (Model.TimeLimitMinutes > 0)
+        {
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">
+                @Icons.Get("clock", "w-4 h-4") <span id="timer">@Model.TimeLimitMinutes:00</span>
+            </span>
+        }
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="mt-2 text-slate-600">@Model.Description</p>
+    }
+    <p class="mt-1 text-sm text-slate-400">@Model.Questions.Count questions · @totalPoints points · réussite à @Model.PassingScore %</p>
+
+    <form asp-action="Submit" asp-route-lessonId="@lessonId" method="post" id="quizForm" class="mt-6 space-y-4">
+        @{ int n = 1; }
+        @foreach (var question in Model.Questions.OrderBy(q => q.Order))
+        {
+            <fieldset class="rounded-xl border border-slate-200 bg-white p-6">
+                <legend class="float-none px-0 text-base font-semibold text-slate-900">@(n++). @question.Text</legend>
+                <p class="text-xs text-slate-400">@(question.Type == QuestionType.ChoixUnique ? "Une seule réponse" : "Plusieurs réponses possibles") · @question.Points pt(s)</p>
+                <div class="mt-4 space-y-2">
+                    @foreach (var o in question.Options.OrderBy(o => o.Order))
+                    {
+                        <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 hover:border-brand-300 hover:bg-brand-50/40">
+                            <input class="h-4 w-4 @(question.Type == QuestionType.ChoixUnique ? "rounded-full" : "rounded") border-slate-300 text-brand-600 focus:ring-brand-600"
+                                   type="@(question.Type == QuestionType.ChoixUnique ? "radio" : "checkbox")"
+                                   name="q_@question.Id" value="@o.Id" />
+                            <span>@o.Text</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+        }
+        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700">@Icons.Get("check", "w-5 h-5") Valider mes réponses</button>
+    </form>
+</div>
+
+@if (Model.TimeLimitMinutes > 0)
+{
+    <script>
+        var remaining = @(Model.TimeLimitMinutes * 60);
+        var el = document.getElementById('timer');
+        var iv = setInterval(function () {
+            remaining--;
+            var m = Math.floor(remaining / 60), s = remaining % 60;
+            el.textContent = m + ':' + (s < 10 ? '0' + s : s);
+            if (remaining <= 0) { clearInterval(iv); document.getElementById('quizForm').submit(); }
+        }, 1000);
+    </script>
+}

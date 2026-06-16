@@ -1,0 +1,22 @@
+@model Course
+@{
+    ViewData["Title"] = "Modifier le cours";
+}
+
+<div class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Modifier le cours</h1>
+    <p class="mt-1 text-sm text-slate-500">« @Model.Title »</p>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="mt-6 rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-4"></div>
+        <partial name="_CourseFields" model="Model" />
+        <div class="mt-8 flex items-center gap-3">
+            <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+                @Icons.Get("check", "w-5 h-5") Enregistrer
+            </button>
+            <a asp-action="Manage" asp-route-id="@Model.Id" class="text-sm font-medium text-slate-500 hover:text-slate-700">Retour</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

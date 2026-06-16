@@ -1,0 +1,33 @@
+@model CourseCardVm
+@{
+    var c = Model.Course;
+}
+<a asp-controller="Courses" asp-action="Details" asp-route-id="@c.Id"
+   class="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-brand-300 hover:shadow-md">
+    <div class="relative flex h-32 items-center justify-center bg-gradient-to-br from-brand-600 to-brand-800 text-white"
+         style="@(string.IsNullOrEmpty(c.CoverImageUrl) ? "" : $"background-image:url('{c.CoverImageUrl}');background-size:cover;background-position:center;")">
+        @if (string.IsNullOrEmpty(c.CoverImageUrl))
+        {
+            @Icons.Get(c.Category.IconName(), "w-10 h-10 opacity-90")
+        }
+    </div>
+    <div class="flex flex-1 flex-col p-5">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                @c.Category.Label()
+            </span>
+            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset @c.Level.BadgeClass()">
+                @c.Level.Label()
+            </span>
+        </div>
+        <h3 class="mt-3 text-base font-semibold text-slate-900 group-hover:text-brand-700">@c.Title</h3>
+        <p class="mt-1.5 flex-1 text-sm text-slate-500 line-clamp-2">@c.Description</p>
+        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1">@Icons.Get("user", "w-4 h-4") @c.Author?.DisplayName</span>
+            <span class="inline-flex items-center gap-3">
+                <span class="inline-flex items-center gap-1">@Icons.Get("document-text", "w-4 h-4") @Model.LessonCount</span>
+                <span class="inline-flex items-center gap-1">@Icons.Get("users", "w-4 h-4") @Model.EnrollmentCount</span>
+            </span>
+        </div>
+    </div>
+</a>

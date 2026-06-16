@@ -1,0 +1,113 @@
+@model List<CourseCardVm>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    ViewData["Title"] = "Apprenez et enseignez librement";
+}
+
+<!-- Hero -->
+<section class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div class="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-white"></div>
+    <div class="relative px-6 py-16 sm:px-12 sm:py-20 text-center">
+        <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-600/20">
+            @Icons.Get("sparkles", "w-4 h-4") Plateforme communautaire et gratuite
+        </span>
+        <h1 class="mt-6 text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
+            Apprenez. Enseignez. <span class="text-brand-600">Partagez.</span>
+        </h1>
+        <p class="mx-auto mt-5 max-w-2xl text-lg text-slate-600">
+            MonCampus est l'espace de formation où chaque membre crée ses propres cours et QCM,
+            ou se forme grâce à ceux de la communauté. Pensé pour l'enseignement supérieur.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a asp-controller="Courses" asp-action="Index"
+               class="inline-flex items-center gap-2 rounded-md bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">
+                @Icons.Get("book-open", "w-5 h-5") Explorer le catalogue
+            </a>
+            @if (SignInManager.IsSignedIn(User))
+            {
+                <a asp-controller="Courses" asp-action="Create"
+                   class="inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">
+                    @Icons.Get("plus", "w-5 h-5") Créer un cours
+                </a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Register"
+                   class="inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">
+                    Rejoindre gratuitement @Icons.Get("arrow-right", "w-5 h-5")
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Statistiques -->
+<section class="mt-6 grid grid-cols-3 gap-4">
+    @{
+        var stats = new[] {
+            ("book-open", (object)ViewBag.CourseCount, "cours publiés"),
+            ("document-text", (object)ViewBag.LessonCount, "leçons disponibles"),
+            ("users", (object)ViewBag.MemberCount, "membres")
+        };
+    }
+    @foreach (var (icon, val, label) in stats)
+    {
+        <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600">@Icons.Get(icon, "w-5 h-5")</span>
+                <div>
+                    <div class="text-2xl font-bold text-slate-900">@val</div>
+                    <div class="text-xs text-slate-500">@label</div>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+<!-- Atouts -->
+<section class="mt-12 grid gap-6 md:grid-cols-3">
+    @{
+        var features = new[] {
+            ("folder", "Cours modulaires", "Assemblez leçons texte, vidéos, liens, documents et QCM en quelques clics."),
+            ("clipboard-check", "QCM auto-corrigés", "Créez des quiz chronométrés, suivez les scores et la correction détaillée."),
+            ("chart-bar", "Suivi & classement", "Progression par cours, tableau de bord analytique et classement entre apprenants.")
+        };
+    }
+    @foreach (var (icon, title, desc) in features)
+    {
+        <div class="rounded-xl border border-slate-200 bg-white p-6">
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-600 text-white">@Icons.Get(icon, "w-6 h-6")</span>
+            <h3 class="mt-4 text-base font-semibold text-slate-900">@title</h3>
+            <p class="mt-2 text-sm text-slate-600">@desc</p>
+        </div>
+    }
+</section>
+
+<!-- Cours populaires -->
+@if (Model.Any())
+{
+    <section class="mt-12">
+        <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-slate-900">Cours populaires</h2>
+            <a asp-controller="Courses" asp-action="Index" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700">
+                Tout voir @Icons.Get("chevron-right", "w-4 h-4")
+            </a>
+        </div>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach (var item in Model)
+            {
+                <partial name="_CourseCard" model="item" />
+            }
+        </div>
+    </section>
+}
+else
+{
+    <section class="mt-12 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <p class="text-slate-600">Aucun cours publié pour l'instant.</p>
+        <a asp-controller="Courses" asp-action="Create" class="mt-4 inline-flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+            @Icons.Get("plus", "w-5 h-5") Créer le premier cours
+        </a>
+    </section>
+}
